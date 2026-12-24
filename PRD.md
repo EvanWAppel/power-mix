@@ -30,8 +30,10 @@ Interview: 2026-12-23. Decisions D-001 to D-007 in `DECISIONS.md`, confirmed 202
    citation and source URL. That covers numbers in `data.js` *and* numeric literals in
    `content.js` and the `index.html` prose (e.g. "4,425 TWh", "about 1%"). Evan spot-checks it before production goes live. The agent
    produces the list and does not judge the figures.
-4. **Deploy** on Cloudflare Pages via git integration: every PR gets a preview, and a merge to
-   `main` deploys production. Custom domain `power-mix.evanappel.me`.
+4. **Deploy** as an assets-only Cloudflare Worker (`wrangler.jsonc`, D-008) via Workers Builds:
+   a merge to `main` runs `npx wrangler deploy`; other branches run `npx wrangler versions
+   upload` for a preview URL. Custom domain `power-mix.evanappel.me` via a `routes` entry with
+   `custom_domain: true`, added after the data check.
 5. **Launch extras:**
    - `_headers`, shipped only after group B (the inline script would violate `script-src 'self'`):
      - `default-src 'self'`
@@ -99,11 +101,13 @@ Evan to adjudicate; nothing is auto-actioned.
 
 - `EvanWAppel/power-mix`, **public** (D-005), created 2026-12-23 with standard branch
   protection: PR required, 0 approvals, stale approvals dismissed, no force-push or deletion.
-- Pages project: no build command, output dir `site`, env `SKIP_DEPENDENCY_INSTALL=1` (the
-  root `package.json` is dev-only; skip the auto-install on Pages' older Node).
+- Worker `power-mix`: no build command; Workers Builds installs dev dependencies (that's how
+  it gets the locked `wrangler`) on Node 26 from `.node-version`. `site/_headers` applies as on
+  Pages; asset caching defaults to `max-age=0, must-revalidate` with ETags.
 - Nothing merges or deploys without Evan's explicit approval.
 
 ## Open questions
 
-- Preview image source: a headless screenshot I generate (Playwright CLI, not the Chrome
-  extension), or one Evan supplies? Decide at T-11.
+- Keep the `*.workers.dev` URL on? On (proposed): PR preview URLs work; the page is public
+  anyway, so a second address costs nothing. Off: origin closed for the domain atlas, no
+  previews. Decide when confirming D-008.

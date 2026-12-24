@@ -24,7 +24,8 @@ orchestrator's brief: stop and report the question instead.
 ## Project-specific rules
 
 - JavaScript only: npm, Vitest, ESLint, `tsc --checkJs`. `npm run check` before any PR.
-- `site/` is served as-is by Cloudflare Pages. No build step, no runtime dependencies.
+- `site/` is served as-is by an assets-only Cloudflare Worker (`wrangler.jsonc`). No build
+  step, no runtime dependencies.
 - `tests/fixtures/original.html` is the frozen golden baseline. Never edit it; the refactor
   must match it (`tests/golden.test.js`).
 

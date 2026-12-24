@@ -125,6 +125,14 @@ function pageRows() {
       rows.push({ id, what: "index.html", value: text, refs: citesIn(sent) });
     }
   }
+  // Link-preview text in <head> (descriptions, image alt) can quote figures too.
+  for (const m of doc.querySelectorAll("head meta[content]:not([name=viewport])")) {
+    const text = m.getAttribute("content");
+    const id = `index.html~${hash(text)}`;
+    if (!/\d/.test(text) || /^\d+$/.test(text) || /^https?:/.test(text) || seen.has(id)) continue;
+    seen.add(id);
+    rows.push({ id, what: `index.html <meta ${m.getAttribute("property") ?? m.getAttribute("name")}>`, value: text, refs: [] });
+  }
   return rows;
 }
 

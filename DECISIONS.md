@@ -42,3 +42,12 @@ changes behaviour can't be verified. Bugs found go to the backlog.
 **Chose:** a checklist generated from `data.js`, which Evan ticks off before launch.
 **Rejected:** a claude.ai artifact page; no gate. **Why:** tracked in git, regenerated when
 the data changes, and the human (not the agent) judges the figures.
+
+## D-008 · Host as an assets-only Worker, not Pages (2026-12-24) — draft
+**Chose:** an assets-only Cloudflare Worker configured in `wrangler.jsonc`, deployed by
+Workers Builds (`npx wrangler deploy` on `main`, `npx wrangler versions upload` on other
+branches). **Rejected:** Pages (D-001/D-004's original choice). **Why:** Cloudflare is moving
+static hosting from Pages to Workers; the config lives in the repo instead of a dashboard;
+`_headers` and default caching carry over unchanged, verified locally with `wrangler dev`.
+The custom domain becomes a `routes` entry, so it's reviewed in a PR. Supersedes the hosting
+part of D-001 and the deploy part of D-004.

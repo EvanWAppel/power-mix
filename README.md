@@ -8,6 +8,6 @@ The page is plain ES modules, so it needs a web server; opening `site/index.html
 leaves it blank (browsers block module imports from `file://`).
 
 ```
-npm run dev      # serves site/ on http://localhost:3000
+npm run dev      # wrangler dev: site/ with Cloudflare's asset handling, http://localhost:8787
 npm run check    # lint, typecheck, tests
 ```

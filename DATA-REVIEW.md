@@ -7,7 +7,7 @@ regeneration; a row whose figure or sentence changes comes back unticked.
 Sources are those the page credits, per its own notes. "none on the page" means the
 page gives no citation for that figure. The agent lists; Evan judges.
 
-**0 of 274 checked.**
+**0 of 276 checked.**
 
 ## Figures in `site/data.js`
 
@@ -297,3 +297,5 @@ Headings, notes and captions.
 - [ ] `index.html~5c74763d` index.html: **We turned the biomass supply into power ourselves, at 1.2 MWh per dry ton.** — _none on the page_
 - [ ] `index.html~0e15e76f` index.html: **Oil and other minor sources, 0.7% of power, stay fixed and are left out of the costs.** — _none on the page_
 - [ ] `index.html~fd900c43` index.html: **They paid $553 billion for electricity in 2025, which also covers power lines, past construction and profit.** — [rev](https://www.eia.gov/electricity/annual/html/epa_02_03.html)
+- [ ] `index.html~251b368c` index.html <meta description>: **Move coal, gas, nuclear, wind and solar on a radar chart of 2025 US generation and see what each change does to power supplied, running cost, the bill to build, and the land it takes.** — _none on the page_
+- [ ] `index.html~fdcca457` index.html <meta og:image:alt>: **Radar chart of the 2025 US power mix: gas 40.9%, nuclear 17.7%, coal 16.6%, wind 10.4%, solar 6.8%, beside running cost and land in use.** — _none on the page_

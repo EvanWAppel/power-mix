@@ -1,9 +1,10 @@
 // @ts-nocheck -- DOM glue carried over from the artifact; parity-tested by tests/golden.test.js.
 // Typed modules: data.js, model.js. TASKS T-17 tightens this file.
 
-import { T, REF, S, MAX, LU, SF, SQMI, LIM, EGS, ST, ENV } from './data.js';
+import { T, REF, S, MAX, LU, SF, SQMI, LIM, EGS, ENV } from './data.js';
 import { PL, ET, CT, IM, NM, GP, GL } from './content.js';
 import { B, mid, total, ix, land, landAll, LP, move, model, eco } from './model.js';
+import { money, range, num, sg, pts, list, like, sq, sqs, usr } from './format.js';
 const $=i=>document.getElementById(i);
 const RN=Object.fromEntries(REF.map((x,i)=>[x[0],i+1])),esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 // [[key]] or [[key,key]] in any text becomes numbered links to the reference list
@@ -11,21 +12,12 @@ const cite=t=>t.replace(/\[\[([\w,]+)\]\]/g,(m,k)=>`<sup class="c">${k.split(','
 for(const e of document.querySelectorAll('.ct'))e.innerHTML=cite(e.innerHTML);
 $('refs').innerHTML=REF.map((x,i)=>`<li id="ref-${i+1}"><a href="${esc(x[2])}">${esc(x[1])}</a></li>`).join('');
 let v=[...B],hist=[],firm=true;
-const money=b=>{if(Math.abs(b)<.05)return'$0';const n=Math.abs(b),s=b<0&&n>=.05?'−':'';return s+(n>=999.5?`$${(n/1000).toFixed(n>=9995?0:1)}T`:n>=9.95||n<.05?`$${Math.round(n)}B`:`$${n.toFixed(1)}B`)};
-const range=c=>Math.abs(c[1]-c[0])<.05?'':`${money(c[0])} to ${money(c[1])}`;
-const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:x<10?1:0});
-const sg=d=>(d>0?'+':'−')+Math.abs(d).toFixed(1);
-const pts=x=>`${x.toFixed(1)} ${x.toFixed(1)==='1.0'?'point':'points'}`;
-const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const BASE=model(B,true,false);
 
 
 
 let space=false;
 
-const like=q=>{const m=q/SQMI,b=ST.reduce((x,y)=>Math.abs(Math.log(y[1]/m))<Math.abs(Math.log(x[1]/m))?y:x),k=m/b[1];return k<.5?`less than half of ${b[0]}`:k>1.5?`more than ${b[0]}`:`${k<.93?'a little smaller than':k>1.07?'a little larger than':'about the size of'} ${b[0]}`};
-const sq=q=>{const n=Math.abs(q);return n>=9.995e11?`${(n/1e12).toFixed(2)} trillion`:n>=9.95e9?`${Math.round(n/1e9)} billion`:n>=9.995e8?`${(n/1e9).toFixed(1)} billion`:n<5e5?'0':`${num(n/1e6)} million`};
-const sqs=q=>sq(q).replace(' trillion','T').replace(' billion','B').replace(' million','M');
 
 // radar
 const svg=$('radar');let G={};
@@ -79,7 +71,6 @@ const envArt=id=>{const m=820,e=ENV[id],q=LU[id][0]*SF/1e6;return`<h4>Lifetime e
 const ecoArt=id=>{const m=Math.max(...eco.map(e=>e.t)),o=S[ix(id)];return`<h4>Cost of power from a new plant, dollars per MWh${cite('[[laz,aeo,price,heat,opex]]')}</h4><div class="key"><span><i class="c1"></i>Building it</span><span><i class="c2"></i>Fuel</span><span><i class="c3"></i>Upkeep</span></div><div class="cmp">${[...eco].sort((a,b)=>b.t-a.t).map(e=>`<div class="${e.id===id?'on':''}"><span>${e.n}</span><span class="b" title="Building $${Math.round(e.b)}, fuel $${Math.round(e.f)}, upkeep $${Math.round(e.u)}">${[e.b,e.f,e.u].map((x,i)=>x?`<i class="c${i+1}" style="width:${x/m*100}%"></i>`:'').join('')}</span><span class="v">$${Math.round(e.t)}</span></div>`).join('')}</div>`
  +tri([['Time to build'+(/hydro|bio/.test(id)?'[[aeo]]':'[[laz]]'),CT[id].t,'construction only'],['Working life'+(/hydro|bio/.test(id)?'':'[[laz]]'),id==='nuclear'?'60 to 80 years':o.y+' years','assumed here'],['Average output'+(/gas|coal/.test(id)?'[[cff]]':'[[cfn]]'),Math.round(o.f*100)+'%','of full power over a year']])};
 const impArt=id=>`<p>${cite(IM[id].l)}</p><div class="ideas">${IM[id].i.map(([h,s,a,b,t],k)=>{const m=Math.max(a[2],b[2]);return`<div class="idea"><div class="g"><span>${['More efficient','Cheaper','Cleaner'][k]}</span><span>${s}</span></div><h4>${h}</h4><div class="ab">${[a,b].map((x,j)=>`<div class="${j?'to':''}"><span>${x[0]}<b>${x[1]}</b></span>${x[2]===null?'':`<i style="width:${x[2]/m*100}%"></i>`}</div>`).join('')}</div><p>${cite(t)}</p></div>`}).join('')}</div>`;
-const usd=x=>x>=995?`$${(x/1000).toFixed(x<9950?1:0)} billion`:`$${Math.round(x/10)*10} million`,usr=(a,b)=>{const x=usd(a),y=usd(b);if(x===y)return x;const u=y.split(' ')[1];return x.endsWith(u)?`${x.split(' ')[0]} to ${y}`:`${x} to ${y}`};
 const numArt=id=>{const s=S[ix(id)],[mw,ef,et]=NM[id],lz=/hydro|bio/.test(id)?'[[aeo]]':'[[laz,aeo]]',gwh=mw*s.f*8.76,hm=gwh/10.791*1000;
  return`<div class="hero"><div><b>Cost to build one typical plant</b><span class="n">${usr(mw*s.k[0]/1000,mw*s.k[1]/1000)}</span><span>${cite(`for ${mw.toLocaleString('en-US')} MW, before tax credits and grid connection.${lz}`)}</span></div><div><b>Efficiency</b><span class="n">${ef}</span><span>${cite(et)}</span></div><div><b>Homes one plant can supply</b><span class="n">${hm>=1e6?(hm/1e6).toFixed(1)+' million':(Math.round(hm/1000)*1000).toLocaleString('en-US')}</span><span>${cite('over a year, at average US home use.[[aeo,home]]')}</span></div></div>`};
 const numGrid=id=>{const s=S[ix(id)],o=/hydro|bio/.test(id),np=NM[id][3],l=o?'[[aeo]]':'[[laz]]';return tri([

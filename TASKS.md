@@ -32,7 +32,7 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-10 `site/_headers`: CSP per PRD + security headers (after group B); test it matches
       the allowlist; curl-verify on the preview
 - [x] T-11 OG/Twitter meta + preview image (headless Chrome screenshot, 1600×840 → 1200×630)
-- [ ] T-12 enki: portfolio card for power-mix (separate repo, separate PR)
+- [~] T-12 enki: portfolio card for power-mix: draft PR EvanWAppel/enki#92, merge once live
 
 ## D — Deploy
 

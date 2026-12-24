@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { load, run, sections, snapshot } from "./harness.js";
+import { play } from "./harness.js";
 import { SCENARIOS } from "./scenarios.js";
 
 const ORIGINAL = "tests/fixtures/original.html";
@@ -15,18 +15,11 @@ test("frozen original is untouched", () => {
   expect(sha).toBe(ORIGINAL_SHA);
 });
 
-describe.each(SCENARIOS)("$name", ({ storage, steps }) => {
-  const play = (path) => {
-    const dom = load(path, { storage });
-    run(dom, steps);
-    return dom;
-  };
-
-  test("matches the original", () => {
-    const want = play(ORIGINAL);
-    const got = play(SITE);
+describe.each(SCENARIOS)("$name", (scenario) => {
+  test("matches the original", async () => {
+    const [want, got] = await Promise.all([play(ORIGINAL, scenario), play(SITE, scenario)]);
     // Section text first: a readable diff when parity breaks.
-    expect(sections(got)).toEqual(sections(want));
-    expect(snapshot(got)).toEqual(snapshot(want));
+    expect(got.sections).toEqual(want.sections);
+    expect(got).toEqual(want);
   });
 });

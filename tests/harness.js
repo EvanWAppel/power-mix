@@ -10,6 +10,22 @@ export const SECTIONS = ["stats", "fill", "bill", "lands", "lims", "tb", "refs",
 
 /** Browser APIs jsdom lacks. No-ops are enough: they only drive layout. */
 function stub(win) {
+  // Count pending timeouts so play() can wait for the page to go quiet.
+  const pending = new Set();
+  const { setTimeout: st, clearTimeout: ct } = win;
+  win.setTimeout = (fn, ms, ...args) => {
+    const id = st.call(win, (...a) => {
+      pending.delete(id);
+      fn(...a);
+    }, ms, ...args);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    ct.call(win, id);
+  };
+  PENDING.set(win, pending);
   win.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   win.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} });
   win.Element.prototype.scrollTo = function () {};
@@ -64,8 +80,74 @@ export function load(path, { storage = {} } = {}) {
       for (const [k, v] of Object.entries(storage)) win.localStorage.setItem(k, v);
     },
   });
+  ERRORS.set(dom, errors);
   if (errors.length) throw errors[0];
   return dom;
+}
+
+/** Uncaught script errors per page, from load, steps and timers alike. */
+const ERRORS = new WeakMap();
+
+/** Throw the first uncaught error the page has reported, if any. @param {JSDOM} dom */
+export function rethrow(dom) {
+  const errors = ERRORS.get(dom) ?? [];
+  if (errors.length) throw errors[0];
+}
+
+/** Resolve once the load event has fired. @param {JSDOM} dom */
+const loaded = (dom) =>
+  dom.window.document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise((r) => dom.window.addEventListener("load", r, { once: true }));
+
+/** Pending page timeouts per window. */
+const PENDING = new WeakMap();
+
+/** Give up if the page keeps scheduling timers for longer than this. */
+const SETTLE_LIMIT_MS = 3000;
+
+/** Wait until the page has no pending timeouts (e.g. the tooltip's 150 ms hide). @param {JSDOM} dom */
+async function settle(dom) {
+  const pending = PENDING.get(dom.window);
+  const start = Date.now();
+  while (pending.size) {
+    if (Date.now() - start > SETTLE_LIMIT_MS) throw new Error(`page still has ${pending.size} timers after ${SETTLE_LIMIT_MS} ms`);
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
+/**
+ * Load a page, replay a scenario, let timers run, and snapshot it.
+ * Throws if the page reported any uncaught error along the way.
+ * @param {string} path
+ * @param {{storage?: Record<string,string>, steps: any[][]}} scenario
+ */
+export async function play(path, { storage, steps }) {
+  const dom = load(path, { storage });
+  try {
+    await loaded(dom);
+    run(dom, steps);
+    await settle(dom);
+    rethrow(dom);
+    return { sections: sections(dom), ...snapshot(dom) };
+  } finally {
+    dom.window.close();
+  }
+}
+
+/** A stable name for an element: its id, or its tag path from the nearest id. @param {Element|null} el */
+function describe(el) {
+  if (!el) return null;
+  const parts = [];
+  for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+    if (e.id) {
+      parts.unshift(`#${e.id}`);
+      break;
+    }
+    const sib = e.parentElement ? [...e.parentElement.children].indexOf(e) : 0;
+    parts.unshift(`${e.tagName.toLowerCase()}:${sib}`);
+  }
+  return parts.join(">");
 }
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
@@ -95,6 +177,12 @@ export function snapshot(dom) {
     main: doc.querySelector("main").innerHTML,
     tip: doc.getElementById("tip").outerHTML,
     saved: dom.window.localStorage.getItem("powermix1"),
+    // Live properties that markup doesn't carry.
+    controls: [...doc.querySelectorAll("input, button, select, textarea")].map((e) => {
+      const el = /** @type {HTMLInputElement} */ (e);
+      return [describe(el), el.checked ?? null, el.value ?? null, el.disabled ?? null];
+    }),
+    active: describe(doc.activeElement),
   };
 }
 
@@ -112,24 +200,8 @@ export function key(dom, selector, key) {
   el.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key, bubbles: true }));
 }
 
-/** @param {JSDOM} dom @param {string} label */
-export function clickPreset(dom, label) {
-  const btn = [...dom.window.document.querySelectorAll("#pre button")].find(
-    (b) => b.textContent === label,
-  );
-  if (!btn) throw new Error(`no preset ${label}`);
-  btn.click();
-}
 
-/** @param {JSDOM} dom @param {string} id */
-export function toggle(dom, id) {
-  const box = dom.window.document.getElementById(id);
-  box.click();
-}
 
-/** Preset labels as rendered, in order. @param {JSDOM} dom */
-export const presets = (dom) =>
-  [...dom.window.document.querySelectorAll("#pre button")].map((b) => b.textContent);
 
 /**
  * Replay scenario steps. "clickAll" clicks the nth match of a selector.
@@ -150,6 +222,14 @@ export function run(dom, steps) {
       if (!el) throw new Error(`nothing matches ${a}`);
       el.focus();
       el.dispatchEvent(new dom.window.FocusEvent("focusin", { bubbles: true }));
+    } else if (act === "press") {
+      // Focus then click, as a keyboard or pointer user would. Checks focus survives redraws.
+      const el = /** @type {HTMLElement} */ (doc.querySelectorAll(a)[b ?? 0]);
+      if (!el) throw new Error(`no match ${b} for ${a}`);
+      el.focus();
+      el.click();
+    } else if (act === "blur") {
+      /** @type {HTMLElement} */ (doc.activeElement)?.blur();
     } else if (act === "drag") {
       // Press a radar handle, move the pointer through the given client points, release.
       const h = doc.querySelector(`#h-${a} .hit`) ?? doc.querySelector(`#h-${a}`);

@@ -2,7 +2,7 @@
 
 The durable *why*. One entry per decision with a **real trade-off** — what was chosen, what was rejected, and why. Append-only; newest at the bottom. The agent drafts the entry; the human confirms it.
 
-> Entries D-001 to D-007 are **drafts from the 2026-12-23 interview**, pending Evan's confirmation.
+> Entries D-001 to D-007 come from the 2026-12-23 interview; confirmed by Evan 2026-12-24.
 
 ## D-001 · Host on Cloudflare Pages (2026-12-23)
 **Chose:** Cloudflare Pages. **Rejected:** Vercel (mondaugen precedent), Railway (most apps).

@@ -33,6 +33,9 @@ export const SCENARIOS = [
   { name: "guide tab + view", steps: [["clickAll", "#tabs button", 5], ["click", "#v-eco"]] },
   { name: "economics view after preset", steps: [["preset", 0], ["click", "#v-eco"], ["clickAll", "#tabs button", 1]] },
   { name: "glossary tip", steps: [["focus", ".gl"]] },
+  { name: "glossary tip, blur", steps: [["focus", ".gl"], ["blur"]] },
+  { name: "stepper keeps focus", steps: [["press", "#tb .st button", 1], ["press", "#tb .st button", 1]] },
+  { name: "fill button keeps focus", steps: [["key", "#h-coal", "Home"], ["press", "#f-wind"], ["press", "#f-wind"]] },
   { name: "glossary tip, escape", steps: [["focus", ".gl"], ["key", "body", "Escape"]] },
   {
     name: "restore saved mix",

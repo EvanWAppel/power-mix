@@ -118,7 +118,7 @@ function draw(){
  const pmt=short?gap:1;amt=pmt;
  $('fh').textContent=short?`Fill the ${gap.toFixed(1)}-point gap`:'What one more point costs';
  $('fp').textContent=short?'Added infrastructure cost if one source makes up the whole gap. Choose one to apply it.':'One point is 44 TWh a year, 1% of US power. Batteries aren’t counted here. Choose a source to add a point.';
- const m0=model(v,firm&&short),F=S.map((s,i)=>{const a=[...v];a[i]+=pmt;const n=model(a,firm&&short,space);return{ok:a[i]<=MAX,c:n.mid-m0.mid,b:n.bw-m0.bw,w:Math.max(0,a[i]-Math.max(v[i],B[i]))*T/100/(s.f*8.76)}}),mx=Math.max(...F.filter(f=>f.ok).map(f=>f.c),.1);
+ const m0=model(v,firm&&short,space),F=S.map((s,i)=>{const a=[...v];a[i]+=pmt;const n=model(a,firm&&short,space);return{ok:a[i]<=MAX,c:n.mid-m0.mid,b:n.bw-m0.bw,w:Math.max(0,a[i]-Math.max(v[i],B[i]))*T/100/(s.f*8.76)}}),mx=Math.max(...F.filter(f=>f.ok).map(f=>f.c),.1);
  S.forEach((s,i)=>{const b=$('f-'+s.id),f=F[i];b.disabled=!f.ok;b.querySelector('i').style.width=f.ok?Math.max(0,f.c/mx*100)+'%':'0';b.querySelector('.v').textContent=f.ok?money(f.c):'';
   b.querySelector('small').textContent=!f.ok?`Would pass the chart’s ${MAX}% limit`:f.w<.05?'Keeps existing plants open':`${num(f.w)} GW of new plants${f.b>.5?`, ${num(f.b)} GW of batteries`:''}${LIM[s.id]&&v[i]+pmt>LP(s.id)?'. Past the rough US limit':''}`});
  // land

@@ -8,6 +8,8 @@
   // so PRs get preview URLs; the page is public, so the extra address costs nothing.
   "workers_dev": true,
   "preview_urls": true,
+  // Custom domains live here only. Each deploy sets this list as the Worker's full set, so a
+  // domain added in the dashboard alone is dropped on the next merge to main.
   "routes": [{ "pattern": "power-mix.evanappel.me", "custom_domain": true }],
   "assets": {
     "directory": "./site"

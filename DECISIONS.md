@@ -49,7 +49,9 @@ Workers Builds (`npx wrangler deploy` on `main`, Worker Previews via `npx wrangl
 other branches). **Rejected:** Pages (D-001/D-004's original choice). **Why:** Cloudflare is moving
 static hosting from Pages to Workers; the config lives in the repo instead of a dashboard;
 `_headers` and default caching carry over unchanged, verified locally with `wrangler dev`.
-The custom domain becomes a `routes` entry, so it's reviewed in a PR. Supersedes the hosting
+The custom domain is a `routes` entry, so changes are reviewed in a PR (the first one was
+added in the dashboard on 2026-12-24 and codified in `routes` the same day). From then on,
+domains are managed in config only: each deploy sets `routes` as the Worker's full set. Supersedes the hosting
 part of D-001 and the deploy part of D-004. Confirmed by Evan 2026-12-24, with the
 `*.workers.dev` URL and preview URLs kept on: PR previews work, and a second address to a
 public page costs nothing.

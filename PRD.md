@@ -33,7 +33,7 @@ Interview: 2026-12-23. Decisions D-001 to D-007 in `DECISIONS.md`, confirmed 202
 4. **Deploy** as an assets-only Cloudflare Worker (`wrangler.jsonc`, D-008) via Workers Builds:
    a merge to `main` runs `npx wrangler deploy`; other branches get Worker Previews
    (`npx wrangler preview`, noindex). Custom domain `power-mix.evanappel.me` via a `routes` entry with
-   `custom_domain: true`, added after the data check. `workers_dev`/`preview_urls` stay
+   `custom_domain: true` (added in the dashboard after the data check, then codified). `workers_dev`/`preview_urls` stay
   explicit in `wrangler.jsonc`, since adding routes would otherwise turn them off.
 5. **Launch extras:**
    - `_headers`, shipped only after group B (the inline script would violate `script-src 'self'`):

@@ -31,9 +31,10 @@ Interview: 2026-12-23. Decisions D-001 to D-007 in `DECISIONS.md`, confirmed 202
    `content.js` and the `index.html` prose (e.g. "4,425 TWh", "about 1%"). Evan spot-checks it before production goes live. The agent
    produces the list and does not judge the figures.
 4. **Deploy** as an assets-only Cloudflare Worker (`wrangler.jsonc`, D-008) via Workers Builds:
-   a merge to `main` runs `npx wrangler deploy`; other branches run `npx wrangler versions
-   upload` for a preview URL. Custom domain `power-mix.evanappel.me` via a `routes` entry with
-   `custom_domain: true`, added after the data check.
+   a merge to `main` runs `npx wrangler deploy`; other branches get Worker Previews
+   (`npx wrangler preview`, noindex). Custom domain `power-mix.evanappel.me` via a `routes` entry with
+   `custom_domain: true`, added after the data check. `workers_dev`/`preview_urls` stay
+  explicit in `wrangler.jsonc`, since adding routes would otherwise turn them off.
 5. **Launch extras:**
    - `_headers`, shipped only after group B (the inline script would violate `script-src 'self'`):
      - `default-src 'self'`

@@ -45,4 +45,4 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [ ] T-15 Custom domain: `routes` entry in `wrangler.jsonc` (Claude, after data check);
       Web Analytics on the evanappel.me zone (Evan, dashboard)
 - [ ] T-16 Verify with curl (200, headers, CSP, assets); update `project.toml` [deploy];
-      refresh domain atlas
+      refresh domain atlas; re-scrape the link preview (og:image) once the domain resolves

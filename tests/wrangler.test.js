@@ -20,6 +20,13 @@ test("_headers sits in the assets directory, where Workers applies it", () => {
   expect(existsSync("site/_headers")).toBe(true);
 });
 
+test("workers.dev and preview URLs are set explicitly", () => {
+  // Adding routes later makes wrangler infer workers_dev = false (and previews follow) unless
+  // both are spelled out. Keep them explicit and in agreement.
+  expect(typeof config.workers_dev).toBe("boolean");
+  expect(config.preview_urls).toBe(config.workers_dev);
+});
+
 test("has a compatibility date", () => {
   expect(config.compatibility_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

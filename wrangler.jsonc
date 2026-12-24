@@ -4,6 +4,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "power-mix",
   "compatibility_date": "2026-12-24",
+  // Explicit, so adding the custom domain route can't silently turn these off (PRD open question).
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./site"
   }

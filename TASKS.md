@@ -27,9 +27,9 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 
 ## C — Launch extras (parallel-eligible: disjoint files)
 
-- [ ] T-09 `DATA-REVIEW.md` generated from `data.js` plus numeric literals in `content.js` and
+- [x] T-09 `DATA-REVIEW.md` generated from `data.js` plus numeric literals in `content.js` and
       `index.html` prose (script + test that it's current) → Evan checks
-- [ ] T-10 `site/_headers`: CSP per PRD + security headers (after group B); test it matches
+- [x] T-10 `site/_headers`: CSP per PRD + security headers (after group B); test it matches
       the allowlist; curl-verify on the preview
 - [ ] T-11 OG/Twitter meta + preview image (source: see PRD open questions)
 - [ ] T-12 enki: portfolio card for power-mix (separate repo, separate PR)

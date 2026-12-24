@@ -41,6 +41,7 @@ done = []
 description = "US power mix explorer: drag sources on a radar chart of 2025 US generation and see power, running cost, build cost and land use change"
 
 [commands]
-setup = "uv sync"
-test = "uv run pytest -q"
-lint = "uv run ruff check ."
+setup = "npm ci && prek install"
+test = "npm test"
+lint = "npm run lint"
+typecheck = "npm run typecheck"

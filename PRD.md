@@ -4,8 +4,7 @@ US power mix explorer. Drag sources on a radar chart of 2025 US generation and w
 running cost, build cost and land use change. Live at **power-mix.evanappel.me** by
 Sun 2026-12-27.
 
-Interview: 2026-12-23. Decisions are drafted in `DECISIONS.md` (D-001 to D-007) and need
-Evan's confirmation.
+Interview: 2026-12-23. Decisions D-001 to D-007 in `DECISIONS.md`, confirmed 2026-12-24.
 
 ## Starting point
 

@@ -4,9 +4,11 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "power-mix",
   "compatibility_date": "2026-12-24",
-  // Explicit, so adding the custom domain route can't silently turn these off (PRD open question).
+  // Explicit: with routes present, wrangler would otherwise turn these off. Kept on (D-008)
+  // so PRs get preview URLs; the page is public, so the extra address costs nothing.
   "workers_dev": true,
   "preview_urls": true,
+  "routes": [{ "pattern": "power-mix.evanappel.me", "custom_domain": true }],
   "assets": {
     "directory": "./site"
   }

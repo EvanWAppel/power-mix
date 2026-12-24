@@ -109,6 +109,4 @@ Evan to adjudicate; nothing is auto-actioned.
 
 ## Open questions
 
-- Keep the `*.workers.dev` URL on? On (proposed): PR preview URLs work; the page is public
-  anyway, so a second address costs nothing. Off: origin closed for the domain atlas, no
-  previews. Decide when confirming D-008.
+None. Live at https://power-mix.evanappel.me since 2026-12-24.

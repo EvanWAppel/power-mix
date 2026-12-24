@@ -25,8 +25,8 @@ repo only.
 ## D-004 · Deploy via Pages git integration (2026-12-23)
 **Chose:** Pages watches GitHub: PR → preview, merge to `main` → production. **Rejected:**
 local `wrangler pages deploy` (no previews); GitHub Action + API token (one more secret).
-**Why:** previews for free and no tokens to manage. Accepted cost: Pages doesn't gate deploys
-on our tests, so the tests gate the merge instead.
+**Why:** previews for free and no tokens to manage. Tests gate the *merge*: a GitHub Actions
+`check` workflow (no secrets) runs on every PR. Pages itself runs no build or tests.
 
 ## D-005 · Public repo (2026-12-23)
 **Chose:** public `EvanWAppel/power-mix` with standard branch protection. **Rejected:**

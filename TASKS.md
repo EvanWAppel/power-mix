@@ -7,13 +7,13 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 ## A — Foundation (linear)
 
 - [x] T-00 Requirements interview → PRD, TASKS, DECISIONS drafts
-- [ ] T-01 Tooling: `package.json` (npm), Vitest + jsdom, ESLint, `tsc --checkJs` (strict off),
+- [x] T-01 Tooling: `package.json` (npm), Vitest + jsdom, ESLint, `tsc --checkJs` (strict off),
       prek config, GitHub Actions `check` workflow; `.gitignore` node_modules; update
       `project.toml` commands + `CLAUDE.md` tool lines
-- [ ] T-02 Golden baseline: freeze the original as a sha-guarded fixture; jsdom harness
+- [x] T-02 Golden baseline: freeze the original as a sha-guarded fixture; jsdom harness
       (stubs + esbuild for modules) replays journeys against original and site, incl. the
       shortfall/over-100 branches, drags, keys, undo/reset, guide, tooltips, restore
-- [ ] T-03 Site checks: citations resolve, all refs used, host allowlist, page loads clean
+- [x] T-03 Site checks: citations resolve, all refs used, host allowlist, page loads clean
 
 ## B — Refactor (linear: every step touches index.html, so no fan-out)
 

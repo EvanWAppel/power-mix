@@ -11,8 +11,8 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
+host = "cloudflare-workers"
+services = ["power-mix"]
 domain = ""
 origin_urls_closed = "n/a"
 
@@ -44,4 +44,6 @@ description = "US power mix explorer: drag sources on a radar chart of 2025 US g
 setup = "npm ci && prek install"
 test = "npm test"
 lint = "npm run lint"
+dev = "npm run dev"
+deploy = "Workers Builds on merge to main (npx wrangler deploy)"
 typecheck = "npm run typecheck"

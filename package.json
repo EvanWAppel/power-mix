@@ -7,8 +7,9 @@
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "check": "npm run lint && npm run typecheck && npm test",
-    "dev": "npx --yes serve site",
-    "data-review": "node scripts/data-review.js"
+    "dev": "wrangler dev",
+    "data-review": "node scripts/data-review.js",
+    "deploy": "wrangler deploy"
   },
   "repository": {
     "type": "git",
@@ -29,7 +30,8 @@
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "private": true,
   "engines": {

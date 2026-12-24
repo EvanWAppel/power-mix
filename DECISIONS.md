@@ -4,7 +4,7 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 
 > Entries D-001 to D-007 come from the 2026-12-23 interview; confirmed by Evan 2026-12-24.
 
-## D-001 · Host on Cloudflare Pages (2026-12-23)
+## D-001 · Host on Cloudflare Pages (2026-12-23) — hosting superseded by D-008
 **Chose:** Cloudflare Pages. **Rejected:** Vercel (mondaugen precedent), Railway (most apps).
 **Why:** the site is one static directory and DNS already lives on Cloudflare, so the custom
 domain needs no cross-provider CNAME. Railway is a container host, overkill for static files.
@@ -22,7 +22,7 @@ node:test + pytest (two runners), pytest shelling out to node (clunky). **Why:**
 JavaScript, and one toolchain beats two. Overrides the uv/pytest/ruff/ty house rules for this
 repo only.
 
-## D-004 · Deploy via Pages git integration (2026-12-23)
+## D-004 · Deploy via Pages git integration (2026-12-23) — deploy superseded by D-008
 **Chose:** Pages watches GitHub: PR → preview, merge to `main` → production. **Rejected:**
 local `wrangler pages deploy` (no previews); GitHub Action + API token (one more secret).
 **Why:** previews for free and no tokens to manage. Tests gate the *merge*: a GitHub Actions
@@ -42,3 +42,12 @@ changes behaviour can't be verified. Bugs found go to the backlog.
 **Chose:** a checklist generated from `data.js`, which Evan ticks off before launch.
 **Rejected:** a claude.ai artifact page; no gate. **Why:** tracked in git, regenerated when
 the data changes, and the human (not the agent) judges the figures.
+
+## D-008 · Host as an assets-only Worker, not Pages (2026-12-24) — draft
+**Chose:** an assets-only Cloudflare Worker configured in `wrangler.jsonc`, deployed by
+Workers Builds (`npx wrangler deploy` on `main`, Worker Previews via `npx wrangler preview` on
+other branches). **Rejected:** Pages (D-001/D-004's original choice). **Why:** Cloudflare is moving
+static hosting from Pages to Workers; the config lives in the repo instead of a dashboard;
+`_headers` and default caching carry over unchanged, verified locally with `wrangler dev`.
+The custom domain becomes a `routes` entry, so it's reviewed in a PR. Supersedes the hosting
+part of D-001 and the deploy part of D-004.

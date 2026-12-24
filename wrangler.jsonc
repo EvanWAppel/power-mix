@@ -1,0 +1,13 @@
+// Assets-only Worker: Cloudflare serves site/ as-is, applying site/_headers.
+// Deployed by Workers Builds on merge to main (npx wrangler deploy).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "power-mix",
+  "compatibility_date": "2026-12-24",
+  // Explicit, so adding the custom domain route can't silently turn these off (PRD open question).
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./site"
+  }
+}

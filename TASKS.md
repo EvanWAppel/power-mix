@@ -31,16 +31,18 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
       `index.html` prose (script + test that it's current) → Evan checks
 - [x] T-10 `site/_headers`: CSP per PRD + security headers (after group B); test it matches
       the allowlist; curl-verify on the preview
-- [ ] T-11 OG/Twitter meta + preview image (source: see PRD open questions)
-- [ ] T-12 enki: portfolio card for power-mix (separate repo, separate PR)
+- [x] T-11 OG/Twitter meta + preview image (headless Chrome screenshot, 1600×840 → 1200×630)
+- [~] T-12 enki: portfolio card for power-mix: draft PR EvanWAppel/enki#92, merge once live
 
 ## D — Deploy
 
 - [x] T-13 Create public `EvanWAppel/power-mix`, push, apply branch protection (2026-12-23)
-- [ ] T-14 Cloudflare Pages: connect repo (Evan, dashboard), output dir `site`, no build cmd,
-      `SKIP_DEPENDENCY_INSTALL=1`
+- [x] T-14a `wrangler.jsonc` (assets-only Worker), wrangler dev dep, `.node-version`; verified
+      locally with `wrangler dev` + curl (D-008)
+- [ ] T-14 Workers Builds: import repo as Worker `power-mix` (Evan, dashboard)
 - [ ] T-14b Make CI `check` a required status check on `main` (needs Evan's OK: it departs
       from the standard protection)
-- [ ] T-15 Custom domain power-mix.evanappel.me + Web Analytics (Evan, dashboard)
+- [ ] T-15 Custom domain: `routes` entry in `wrangler.jsonc` (Claude, after data check);
+      Web Analytics on the evanappel.me zone (Evan, dashboard)
 - [ ] T-16 Verify with curl (200, headers, CSP, assets); update `project.toml` [deploy];
-      refresh domain atlas
+      refresh domain atlas; re-scrape the link preview (og:image) once the domain resolves

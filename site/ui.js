@@ -1,41 +1,27 @@
 // @ts-nocheck -- DOM glue carried over from the artifact; parity-tested by tests/golden.test.js.
 // Typed modules: data.js, model.js. TASKS T-17 tightens this file.
 
-import { T, FIX, REF, S, MAX, HOOK, BAT, BE, RATE, LU, SF, SQMI, LIM, EGS, ST, ENV, FUEL } from './data.js';
+import { T, REF, S, MAX, LU, SF, SQMI, LIM, EGS, ST, ENV } from './data.js';
 import { PL, ET, CT, IM, NM, GP, GL } from './content.js';
+import { B, mid, total, ix, land, landAll, LP, move, model, eco } from './model.js';
 const $=i=>document.getElementById(i);
 const RN=Object.fromEntries(REF.map((x,i)=>[x[0],i+1])),esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 // [[key]] or [[key,key]] in any text becomes numbered links to the reference list
 const cite=t=>t.replace(/\[\[([\w,]+)\]\]/g,(m,k)=>`<sup class="c">${k.split(',').map(x=>`<a href="#ref-${RN[x]}" title="${esc(REF[RN[x]-1][1])}" aria-label="Source ${RN[x]}">${RN[x]}</a>`).join(', ')}</sup>`);
 for(const e of document.querySelectorAll('.ct'))e.innerHTML=cite(e.innerHTML);
 $('refs').innerHTML=REF.map((x,i)=>`<li id="ref-${i+1}"><a href="${esc(x[2])}">${esc(x[1])}</a></li>`).join('');
-const B=S.map(s=>s.g/T*100),FP=FIX/T*100;
 let v=[...B],hist=[],firm=true;
-const crf=y=>RATE/(1-(1+RATE)**-y),mid=a=>(a[0]+a[1])/2,sum=a=>a.reduce((x,y)=>x+y,0);
-const total=a=>sum(a)+FP;
-function model(a,bat=firm){
- let L=[],lostF=0,gainF=0,lostE=0,gainE=0,gw=0,pay=0,run=0,co=0;
- S.forEach((s,i)=>{const e=a[i]*T/100,d=e-s.g;run+=e*s.r/1000;co+=e*s.co;
-  if(d>.01){const w=d/(s.f*8.76);gw+=w;gainF+=w*s.e;gainE+=d;const c=s.k.map(k=>w*k/1000);L.push({t:`Build ${s.n.toLowerCase()}`,w,c,q:land(i,a[i])-land(i,B[i])});pay+=(mid(c)+w*HOOK/1000)*crf(s.y)}
-  if(d<-.01){const w=-d/s.g*s.c;lostF+=w*s.e;lostE-=d;L.push({t:`Close ${s.n.toLowerCase()}`,w,c:[w*s.d/1000,w*s.d/1000],x:1,q:land(i,a[i])-land(i,B[i])})}});
- if(gw)L.push({t:'Connect new plants to the grid',w:gw,c:[gw*HOOK/1000,gw*HOOK/1000]});
- const need=lostE?Math.max(0,lostF*Math.min(1,gainE/lostE)-gainF)/BE:0;
- let bw=0;if(bat&&need>.05){bw=need;const c=BAT.map(k=>need*4*k/1000);L.push({t:'Build batteries',w:need,c});pay+=mid(c)*crf(20)}
- const lo=sum(L.map(l=>l.c[0])),hi=sum(L.map(l=>l.c[1]));
- return{L,bw,lo,hi,mid:(lo+hi)/2,run,co,pay}}
 const money=b=>{if(Math.abs(b)<.05)return'$0';const n=Math.abs(b),s=b<0&&n>=.05?'−':'';return s+(n>=999.5?`$${(n/1000).toFixed(n>=9995?0:1)}T`:n>=9.95||n<.05?`$${Math.round(n)}B`:`$${n.toFixed(1)}B`)};
 const range=c=>Math.abs(c[1]-c[0])<.05?'':`${money(c[0])} to ${money(c[1])}`;
 const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:x<10?1:0});
 const sg=d=>(d>0?'+':'−')+Math.abs(d).toFixed(1);
 const pts=x=>`${x.toFixed(1)} ${x.toFixed(1)==='1.0'?'point':'points'}`;
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-const BASE=model(B);
+const BASE=model(B,true,false);
 
 
 
 let space=false;
-const land=(i,p)=>p*T/100*LU[S[i].id][+space]*SF,landAll=a=>sum(a.map((p,i)=>land(i,p)));
-const LP=k=>LIM[k]/T*100;
 
 const like=q=>{const m=q/SQMI,b=ST.reduce((x,y)=>Math.abs(Math.log(y[1]/m))<Math.abs(Math.log(x[1]/m))?y:x),k=m/b[1];return k<.5?`less than half of ${b[0]}`:k>1.5?`more than ${b[0]}`:`${k<.93?'a little smaller than':k>1.07?'a little larger than':'about the size of'} ${b[0]}`};
 const sq=q=>{const n=Math.abs(q);return n>=9.995e11?`${(n/1e12).toFixed(2)} trillion`:n>=9.95e9?`${Math.round(n/1e9)} billion`:n>=9.995e8?`${(n/1e9).toFixed(1)} billion`:n<5e5?'0':`${num(n/1e6)} million`};
@@ -76,8 +62,6 @@ for(const t of['pointerup','pointercancel'])svg.addEventListener(t,()=>{if(on<0)
 svg.addEventListener('keydown',e=>{const h=e.target.closest('.h');if(!h)return;const i=+h.dataset.i,k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];
  if(k){step(i,k);e.preventDefault()}else if(e.key==='Home'){push();set(i,0);e.preventDefault()}});
 
-const ix=n=>S.findIndex(s=>s.id===n);
-const move=(from,share,to)=>{const a=[...B],i=ix(from),d=a[i]*share;a[i]-=d;for(const k in to)a[ix(k)]+=d*to[k];return a};
 const PRE=[['Replace coal with gas',()=>move('coal',1,{gas:1})],['Replace coal with wind and solar',()=>move('coal',1,{wind:.5,solar:.5})],['Move half of gas to nuclear',()=>move('gas',.5,{nuclear:1})]];
 $('pre').innerHTML=PRE.map((p,i)=>`<button id="p${i}" data-i="${i}">${p[0]}</button>`).join('');
 $('pre').onclick=e=>{const b=e.target.closest('button');if(b){push();v=PRE[b.dataset.i][1]();draw()}};
@@ -88,7 +72,6 @@ $('gap').onchange=e=>{space=e.target.checked;draw()};
 $('lands').innerHTML=S.map(s=>`<div class="lr" id="l-${s.id}"><span>${s.n}</span><span class="bar"><i></i><u></u></span><span class="v"></span></div>`).join('');
 
 
-const eco=S.map(s=>{const b=mid(s.k)*crf(s.y)/(s.f*8.76),f=FUEL[s.id]||0;return{id:s.id,n:s.n,b,f,u:s.r-f,t:b+s.r}});
 const dl=p=>cite(`<dl>${p.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`);
 const tri=a=>`<div class="tri">${a.map(([b,n,t])=>`<div><b>${cite(b)}</b><span class="n">${n}</span><small class="sm">${t}</small></div>`).join('')}</div>`;
 const envArt=id=>{const m=820,e=ENV[id],q=LU[id][0]*SF/1e6;return`<h4>Lifetime emissions, grams of CO₂ equivalent per kWh${cite('[[ipcc]]')}</h4><div class="cmp">${S.map(s=>[s,ENV[s.id][0]]).sort((a,b)=>b[1]-a[1]).map(([s,x])=>`<div class="${s.id===id?'on':''}"><span>${s.n}</span><span class="b"><i class="c1" style="width:${x/m*100}%"></i></span><span class="v">${x}</span></div>`).join('')}</div>`
@@ -132,7 +115,7 @@ let amt=1;$('fill').onclick=e=>{const b=e.target.closest('button');if(b){push();
 
 const srcOf=t=>t==='Build batteries'?'[[laz,pjm]]':/^Connect/.test(t)?'[[hook]]':/^Close (gas|coal|wind|solar)/.test(t)?'[[rff]]':/^Close nuc/.test(t)?'[[nrc]]':/^Build (hydro|bio)/.test(t)?'[[aeo]]':/^Build/.test(t)?'[[laz]]':'';
 function draw(){
- const t=total(v),gap=100-t,short=gap>=.05,over=gap<=-.05,m=model(v),chg=v.some((x,i)=>Math.abs(x-B[i])>.001);
+ const t=total(v),gap=100-t,short=gap>=.05,over=gap<=-.05,m=model(v,firm,space),chg=v.some((x,i)=>Math.abs(x-B[i])>.001);
  radar();
  $('s1').textContent=(short||over?t.toFixed(1):'100')+'%';
  $('m1').style.width=Math.min(100,t*.8)+'%';
@@ -144,15 +127,15 @@ function draw(){
  const pmt=short?gap:1;amt=pmt;
  $('fh').textContent=short?`Fill the ${gap.toFixed(1)}-point gap`:'What one more point costs';
  $('fp').textContent=short?'Added infrastructure cost if one source makes up the whole gap. Choose one to apply it.':'One point is 44 TWh a year, 1% of US power. Batteries aren’t counted here. Choose a source to add a point.';
- const m0=model(v,firm&&short),F=S.map((s,i)=>{const a=[...v];a[i]+=pmt;const n=model(a,firm&&short);return{ok:a[i]<=MAX,c:n.mid-m0.mid,b:n.bw-m0.bw,w:Math.max(0,a[i]-Math.max(v[i],B[i]))*T/100/(s.f*8.76)}}),mx=Math.max(...F.filter(f=>f.ok).map(f=>f.c),.1);
+ const m0=model(v,firm&&short),F=S.map((s,i)=>{const a=[...v];a[i]+=pmt;const n=model(a,firm&&short,space);return{ok:a[i]<=MAX,c:n.mid-m0.mid,b:n.bw-m0.bw,w:Math.max(0,a[i]-Math.max(v[i],B[i]))*T/100/(s.f*8.76)}}),mx=Math.max(...F.filter(f=>f.ok).map(f=>f.c),.1);
  S.forEach((s,i)=>{const b=$('f-'+s.id),f=F[i];b.disabled=!f.ok;b.querySelector('i').style.width=f.ok?Math.max(0,f.c/mx*100)+'%':'0';b.querySelector('.v').textContent=f.ok?money(f.c):'';
   b.querySelector('small').textContent=!f.ok?`Would pass the chart’s ${MAX}% limit`:f.w<.05?'Keeps existing plants open':`${num(f.w)} GW of new plants${f.b>.5?`, ${num(f.b)} GW of batteries`:''}${LIM[s.id]&&v[i]+pmt>LP(s.id)?'. Past the rough US limit':''}`});
  // land
- const q=landAll(v),q0=landAll(B),dq=q-q0;
+ const q=landAll(v,space),q0=landAll(B,space),dq=q-q0;
  $('s4').textContent=sq(q)+' sq ft';$('s4b').textContent=`${num(q/SQMI)} square miles, ${like(q)}. `+(Math.abs(dq)<5e5?'':`${sq(dq)} sq ft ${dq<0?'less':'more'} than 2025.`);
  $('lp').textContent=`${sq(q)} square feet in all${space?', including open space between turbines and wells':', counting mines, wells and reservoirs as well as the plants themselves'}. The black line on each bar is 2025.`;
- const lm=Math.max(...S.map((s,i)=>Math.max(land(i,v[i]),land(i,B[i]))));
- S.forEach((s,i)=>{const e=$('l-'+s.id);e.querySelector('i').style.width=land(i,v[i])/lm*100+'%';e.querySelector('u').style.left=land(i,B[i])/lm*100+'%';e.querySelector('.v').textContent=sqs(land(i,v[i]))});
+ const lm=Math.max(...S.map((s,i)=>Math.max(land(i,v[i],space),land(i,B[i],space))));
+ S.forEach((s,i)=>{const e=$('l-'+s.id);e.querySelector('i').style.width=land(i,v[i],space)/lm*100+'%';e.querySelector('u').style.left=land(i,B[i],space)/lm*100+'%';e.querySelector('.v').textContent=sqs(land(i,v[i],space))});
  // limits
  const tw=k=>v[ix(k)]*T/100,ex=k=>tw(k)-S[ix(k)].g,yr=x=>x>=1e4?'10,000+':num(Math.round(x));
  const gy=2973/Math.max(.1,34.52+ex('gas')*.00742),cy=250000/Math.max(1,594+ex('coal')*.57),ub=44.5*tw('nuclear')/785.3,uy=ub>.01?1227/ub:0;

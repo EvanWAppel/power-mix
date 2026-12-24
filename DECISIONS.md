@@ -1,3 +1,44 @@
 # DECISIONS — the Ledger
 
 The durable *why*. One entry per decision with a **real trade-off** — what was chosen, what was rejected, and why. Append-only; newest at the bottom. The agent drafts the entry; the human confirms it.
+
+> Entries D-001 to D-007 are **drafts from the 2026-12-23 interview**, pending Evan's confirmation.
+
+## D-001 · Host on Cloudflare Pages (2026-12-23)
+**Chose:** Cloudflare Pages. **Rejected:** Vercel (mondaugen precedent), Railway (most apps).
+**Why:** the site is one static directory and DNS already lives on Cloudflare, so the custom
+domain needs no cross-provider CNAME. Railway is a container host, overkill for static files.
+Likely sets the pattern for the sibling interactives.
+
+## D-002 · ES modules, no build step (2026-12-23)
+**Chose:** split into `data.js` / `content.js` / `model.js` / `ui.js`, served as native ES
+modules. **Rejected:** Vite (build step, npm deps in the deploy path); data as fetched JSON
+(an async load and a flash before render). **Why:** testable seams with nothing to build. Pages
+serves `site/` as-is.
+
+## D-003 · Vitest; drop Python from this repo (2026-12-23)
+**Chose:** Vitest (+ jsdom) for all tests, ESLint, `tsc --checkJs`, npm. **Rejected:**
+node:test + pytest (two runners), pytest shelling out to node (clunky). **Why:** the code is
+JavaScript, and one toolchain beats two. Overrides the uv/pytest/ruff/ty house rules for this
+repo only.
+
+## D-004 · Deploy via Pages git integration (2026-12-23)
+**Chose:** Pages watches GitHub: PR → preview, merge to `main` → production. **Rejected:**
+local `wrangler pages deploy` (no previews); GitHub Action + API token (one more secret).
+**Why:** previews for free and no tokens to manage. Tests gate the *merge*: a GitHub Actions
+`check` workflow (no secrets) runs on every PR. Pages itself runs no build or tests.
+
+## D-005 · Public repo (2026-12-23)
+**Chose:** public `EvanWAppel/power-mix` with standard branch protection. **Rejected:**
+private. **Why:** a portfolio piece, and the source holds no secrets. `project.toml`
+visibility changes to public.
+
+## D-006 · Refactor bar is golden-output parity (2026-12-23)
+**Chose:** capture rendered outputs from the original file first; the refactor must match them
+exactly. **Rejected:** parity with allowed fixes along the way. **Why:** a refactor that also
+changes behaviour can't be verified. Bugs found go to the backlog.
+
+## D-007 · Data review via DATA-REVIEW.md (2026-12-23)
+**Chose:** a checklist generated from `data.js`, which Evan ticks off before launch.
+**Rejected:** a claude.ai artifact page; no gate. **Why:** tracked in git, regenerated when
+the data changes, and the human (not the agent) judges the figures.

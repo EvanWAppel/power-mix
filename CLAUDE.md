@@ -4,15 +4,15 @@
 US power mix explorer: drag sources on a radar chart of 2025 US generation and see power, running cost, build cost and land use change
 
 prime directive: don't do anything you're unclear about ask me about it.
-use uv
-run python tools with uv run python
-do not edit pyproject.toml dependencies directly
-use uv add LIB or uv add --dev LIB
-use pytest to implement tdd
-use pytest fixtures in conftest.py to DRY
-use ruff to lint
-use ty to typecheck
-use prek for precommits
+JavaScript repo; no Python here (DECISIONS D-003).
+use npm; add deps with npm i -D LIB, never by editing package.json
+use vitest to implement tdd; shared helpers live in tests/harness.js
+use eslint to lint (npm run lint)
+use tsc --checkJs to typecheck (npm run typecheck)
+npm run check runs all three
+use prek for precommits (prek.toml)
+site/ ships as-is: no build step, no runtime deps
+tests/fixtures/original.html is the frozen golden baseline; never edit it
 use logging to help ai debug
 do not hide or wrap errors.
 

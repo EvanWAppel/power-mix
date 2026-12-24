@@ -23,8 +23,10 @@ orchestrator's brief: stop and report the question instead.
 
 ## Project-specific rules
 
-<!-- Rules that apply only to this project, for agents that won't read CLAUDE.md closely.
-     Keep it short; CLAUDE.md stays the source of truth for house rules. -->
+- JavaScript only: npm, Vitest, ESLint, `tsc --checkJs`. `npm run check` before any PR.
+- `site/` is served as-is by Cloudflare Pages. No build step, no runtime dependencies.
+- `tests/fixtures/original.html` is the frozen golden baseline. Never edit it; the refactor
+  must match it (`tests/golden.test.js`).
 
 <!-- The ROCRLL standing-rules block goes below, injected and kept current by
      `factotum recl-sync`. Don't edit it by hand. -->

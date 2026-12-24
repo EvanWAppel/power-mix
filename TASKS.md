@@ -17,11 +17,13 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 
 ## B — Refactor (linear: every step touches index.html, so no fan-out)
 
-- [ ] T-04 Extract `data.js` (T, FIX, REF, sources S, B, LU, LIM …); golden stays green
-- [ ] T-05 Extract `content.js` (PL guides, ENV, IM, NM, GL glossary)
-- [ ] T-06 Extract `model.js`, pure; unit tests first for model/land/limits/bill
-- [ ] T-07 Extract `ui.js`; `index.html` is markup + CSS + one module tag
+- [x] T-04 Extract `data.js` (T, FIX, REF, sources S, B, LU, LIM …); golden stays green
+- [x] T-05 Extract `content.js` (PL guides, ENV, IM, NM, GL glossary)
+- [x] T-06 Extract `model.js`, pure; unit tests first for model/land/limits/bill; formatters
+      to `format.js` (also pure, unit-tested)
+- [x] T-07 Extract `ui.js`; `index.html` is markup + CSS + one module tag
 - [ ] T-08 Review + merge group B (full suite first)
+- [ ] T-17 Drop `@ts-nocheck` from `ui.js`: JSDoc casts for DOM lookups (post-launch)
 
 ## C — Launch extras (parallel-eligible: disjoint files)
 

@@ -54,7 +54,8 @@ function inlineModules(html, baseDir) {
     const opts = src
       ? { entryPoints: [resolve(baseDir, src)] }
       : { stdin: { contents: body, resolveDir: baseDir, sourcefile: "inline.js" } };
-    const out = buildSync({ ...opts, bundle: true, format: "iife", write: false, logLevel: "silent" });
+    // Modules are strict; the bundle must be too, or a strict-only error would pass here.
+    const out = buildSync({ ...opts, bundle: true, format: "iife", banner: { js: '"use strict";' }, write: false, logLevel: "silent" });
     return `<script>${out.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>`;
   });
 }

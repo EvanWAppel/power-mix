@@ -1,6 +1,9 @@
 # Cloudflare Pages response headers. tests/headers.test.js keeps the CSP in step with the page.
 # script-src/connect-src: own modules plus the Web Analytics beacon Cloudflare injects.
 # style-src 'unsafe-inline': the page uses style="" attributes throughout.
+# No Cache-Control here on purpose: Pages' default (max-age=0, must-revalidate) keeps the
+# unversioned modules in step after a deploy. A long max-age on *.js could pair an old
+# ui.js with a new data.js and break the page.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   X-Content-Type-Options: nosniff

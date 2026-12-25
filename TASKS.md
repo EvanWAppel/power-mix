@@ -22,7 +22,7 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-06 Extract `model.js`, pure; unit tests first for model/land/limits/bill; formatters
       to `format.js` (also pure, unit-tested)
 - [x] T-07 Extract `ui.js`; `index.html` is markup + CSS + one module tag
-- [ ] T-08 Review + merge group B (full suite first)
+- [x] T-08 Review + merge group B (full suite first)
 - [ ] T-17 Drop `@ts-nocheck` from `ui.js`: JSDoc casts for DOM lookups (post-launch)
 
 ## C — Launch extras (parallel-eligible: disjoint files)
@@ -43,7 +43,8 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [ ] T-14b Make CI `check` a required status check on `main` (needs Evan's OK: it departs
       from the standard protection)
 - [x] T-15 Custom domain power-mix.evanappel.me (added in dashboard, codified in `routes`)
-- [ ] T-15b Web Analytics on the evanappel.me zone (Evan, dashboard)
+- [x] T-15b Web Analytics: zone-wide automatic setup on evanappel.me; beacon injection confirmed 2026-12-25
 - [x] T-16 Verified with curl 2026-12-24: both hosts 200, headers + CSP, modules
       text/javascript, `_headers` 404, live files byte-identical to main; `project.toml` [deploy]
-- [ ] T-16b Refresh domain atlas; re-scrape the link preview in the social debuggers
+- [x] T-16b Domain atlas refreshed 2026-12-24 (power-mix: new → public)
+- [ ] T-16c Re-scrape the link preview in the social debuggers (optional, Evan)

@@ -1,10 +1,11 @@
-// @ts-nocheck -- DOM glue carried over from the artifact; parity-tested by tests/golden.test.js.
-// Typed modules: data.js, model.js. TASKS T-17 tightens this file.
-
 import { T, REF, S, MAX, LU, SF, SQMI, LIM, EGS, ENV } from './data.js';
 import { PL, ET, CT, IM, NM, GP, GL } from './content.js';
 import { B, mid, total, ix, land, landAll, LP, move, model, eco } from './model.js';
 import { money, range, num, sg, pts, list, like, sq, sqs, usr } from './format.js';
+// DOM glue. Calls into model.js and format.js are type-checked for arity and for values
+// the code computes itself. Element lookups are untyped, so a value read from the DOM
+// (an input's .value, an event) is not checked; the golden test covers what renders.
+/** @param {string} i @returns {any} */
 const $=i=>document.getElementById(i);
 const RN=Object.fromEntries(REF.map((x,i)=>[x[0],i+1])),esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 // [[key]] or [[key,key]] in any text becomes numbered links to the reference list
@@ -54,6 +55,7 @@ for(const t of['pointerup','pointercancel'])svg.addEventListener(t,()=>{if(on<0)
 svg.addEventListener('keydown',e=>{const h=e.target.closest('.h');if(!h)return;const i=+h.dataset.i,k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];
  if(k){step(i,k);e.preventDefault()}else if(e.key==='Home'){push();set(i,0);e.preventDefault()}});
 
+/** @type {[string, () => number[]][]} */
 const PRE=[['Replace coal with gas',()=>move('coal',1,{gas:1})],['Replace coal with wind and solar',()=>move('coal',1,{wind:.5,solar:.5})],['Move half of gas to nuclear',()=>move('gas',.5,{nuclear:1})]];
 $('pre').innerHTML=PRE.map((p,i)=>`<button id="p${i}" data-i="${i}">${p[0]}</button>`).join('');
 $('pre').onclick=e=>{const b=e.target.closest('button');if(b){push();v=PRE[b.dataset.i][1]();draw()}};
@@ -66,7 +68,7 @@ $('lands').innerHTML=S.map(s=>`<div class="lr" id="l-${s.id}"><span>${s.n}</span
 
 const dl=p=>cite(`<dl>${p.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`);
 const tri=a=>`<div class="tri">${a.map(([b,n,t])=>`<div><b>${cite(b)}</b><span class="n">${n}</span><small class="sm">${t}</small></div>`).join('')}</div>`;
-const envArt=id=>{const m=820,e=ENV[id],q=LU[id][0]*SF/1e6;return`<h4>Lifetime emissions, grams of CO₂ equivalent per kWh${cite('[[ipcc]]')}</h4><div class="cmp">${S.map(s=>[s,ENV[s.id][0]]).sort((a,b)=>b[1]-a[1]).map(([s,x])=>`<div class="${s.id===id?'on':''}"><span>${s.n}</span><span class="b"><i class="c1" style="width:${x/m*100}%"></i></span><span class="v">${x}</span></div>`).join('')}</div>`
+const envArt=id=>{const m=820,e=ENV[id],q=LU[id][0]*SF/1e6;return`<h4>Lifetime emissions, grams of CO₂ equivalent per kWh${cite('[[ipcc]]')}</h4><div class="cmp">${S.map(s=>/** @type {[import('./data.js').Source, number]} */ ([s,ENV[s.id][0]])).sort((a,b)=>b[1]-a[1]).map(([s,x])=>`<div class="${s.id===id?'on':''}"><span>${s.n}</span><span class="b"><i class="c1" style="width:${x/m*100}%"></i></span><span class="v">${x}</span></div>`).join('')}</div>`
  +tri([['Water used[[water]]',e[1],'gallons per MWh'],['Land used[[land]]',q<10?q.toFixed(1):Math.round(q),'sq ft for each MWh a year'],['Deaths'+(e[2]===null?'':'[[owid]]'),e[2]??'No figure',e[2]===null?'too little data to compare':'per TWh, accidents and air pollution']])};
 const ecoArt=id=>{const m=Math.max(...eco.map(e=>e.t)),o=S[ix(id)];return`<h4>Cost of power from a new plant, dollars per MWh${cite('[[laz,aeo,price,heat,opex]]')}</h4><div class="key"><span><i class="c1"></i>Building it</span><span><i class="c2"></i>Fuel</span><span><i class="c3"></i>Upkeep</span></div><div class="cmp">${[...eco].sort((a,b)=>b.t-a.t).map(e=>`<div class="${e.id===id?'on':''}"><span>${e.n}</span><span class="b" title="Building $${Math.round(e.b)}, fuel $${Math.round(e.f)}, upkeep $${Math.round(e.u)}">${[e.b,e.f,e.u].map((x,i)=>x?`<i class="c${i+1}" style="width:${x/m*100}%"></i>`:'').join('')}</span><span class="v">$${Math.round(e.t)}</span></div>`).join('')}</div>`
  +tri([['Time to build'+(/hydro|bio/.test(id)?'[[aeo]]':'[[laz]]'),CT[id].t,'construction only'],['Working life'+(/hydro|bio/.test(id)?'':'[[laz]]'),id==='nuclear'?'60 to 80 years':o.y+' years','assumed here'],['Average output'+(/gas|coal/.test(id)?'[[cff]]':'[[cfn]]'),Math.round(o.f*100)+'%','of full power over a year']])};
@@ -131,7 +133,7 @@ function draw(){
  const tw=k=>v[ix(k)]*T/100,ex=k=>tw(k)-S[ix(k)].g,yr=x=>x>=1e4?'10,000+':num(Math.round(x));
  const gy=2973/Math.max(.1,34.52+ex('gas')*.00742),cy=250000/Math.max(1,594+ex('coal')*.57),ub=44.5*tw('nuclear')/785.3,uy=ub>.01?1227/ub:0;
  const cap=k=>({h:`${(tw(k)/LIM[k]*100).toFixed(0)}% of the limit`,b:tw(k)/LIM[k]}),pc=x=>x<1?x.toFixed(1):x.toFixed(0);
- $('lims').innerHTML=[
+ $('lims').innerHTML=/** @type {[string, {h: string, b?: number}, string][]} */ ([
  ['Geothermal',cap('geothermal'),`Conventional plants need naturally hot, wet rock near tectonic plate boundaries or volcanic hotspots, which in the US mostly means the West.[[geofut]] Known and likely undiscovered sites total about 39 GW,[[geoconv]] or ${LP('geothermal').toFixed(0)}% of US power. “Enhanced” wells work in hot rock without natural water flow. USGS puts the Great Basin alone at 135 GW, which would lift the ceiling to about ${(EGS/T*100).toFixed(0)}%, but calls that estimate provisional because the method is not yet widely used.[[egs]]`],
  ['Hydro',cap('hydro'),`Needs a river with enough flow and drop. Undeveloped streams outside protected land could add about 347 TWh a year and existing dams without generators 31 TWh,[[doehydro]] for a ceiling near ${LP('hydro').toFixed(0)}% of US power. That is what is technically possible, not what would be approved or affordable.`],
  ['Biomass',cap('biomass'),`Limited by what can be cut or collected each year. About 350 million dry tons a year beyond current use are within reach in the near term,[[btr]] enough for roughly ${LP('biomass').toFixed(0)}% of US power if none went to fuel or materials. Growing crops just to burn takes about 450 times the land of using waste.[[land]]`],
@@ -140,7 +142,7 @@ function draw(){
  ['Coal',{h:`${yr(cy)} years of US coal`},`Based on 250 billion tons that could be recovered. Mines already open hold only about 12 billion tons, around 20 years at the 2022 rate, so the longer figure means opening new mines.[[coalleft,burn]]`],
  ['Wind',{h:`${pc(tw('wind')/30575*100)}% of US potential`},`Suitable land could yield about 30,600 TWh a year,[[nrel]] seven times all US power. The resource isn’t the limit. Output that comes and goes, and the power lines to move it, matter more.`],
  ['Solar',{h:`${pc(tw('solar')/181964*100)}% of US potential`},`Suitable land could yield about 182,000 TWh a year,[[nrel]] 41 times all US power. The resource isn’t the limit. Nights, winter and storage matter more.`]
- ].map(([n,x,t])=>`<div><b>${n}</b><span class="n">${x.h}</span>${x.b!=null?`<div class="meter"><i style="width:${Math.min(100,x.b*100)}%"></i></div>`:''}<p>${cite(t)}</p></div>`).join('');
+ ]).map(([n,x,t])=>`<div><b>${n}</b><span class="n">${x.h}</span>${x.b!=null?`<div class="meter"><i style="width:${Math.min(100,x.b*100)}%"></i></div>`:''}<p>${cite(t)}</p></div>`).join('');
  gloss($('lims'));gloss($('s1b'));if(tg&&!tg.isConnected)untip();
  const past=Object.keys(LIM).filter(k=>tw(k)>LIM[k]+.5);
  $('warn').textContent=past.length?past.map(k=>k==='geothermal'?(tw(k)>EGS?'Geothermal is past even the provisional estimate for enhanced wells.':'Geothermal is past its conventional limit. This would depend on enhanced wells that are barely in use yet.'):`${S[ix(k)].n} is past what US ${k==='hydro'?'rivers':'supplies'} could likely provide.`).join(' '):'';
@@ -163,7 +165,9 @@ function gloss(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilte
    const g=document.createElement('span');g.className='gl';g.tabIndex=0;g.setAttribute('role','button');g.dataset.k=k;g.textContent=m[0];f.append(s.slice(at,m.index),g);at=m.index+m[0].length}
   if(at){f.append(s.slice(at));t.replaceWith(f)}}}
 for(const e of document.querySelectorAll('#car .p,.notes>div,.stack thead'))gloss(e);
-const tip=$('tip');let tg=null,tt=0;
+const tip=$('tip');let tg=null;
+/** @type {ReturnType<typeof setTimeout> | number} */
+let tt=0;
 function place(){if(!tg)return;const b=tg.getClientRects()[0];if(!b||b.bottom<0||b.top>innerHeight||b.right<0||b.left>innerWidth)return untip();
  const w=tip.offsetWidth,q=tip.offsetHeight,x=Math.max(12,Math.min(document.documentElement.clientWidth-w-12,b.left+b.width/2-w/2)),y=b.top-q-8;
  tip.style.transform=`translate(${Math.round(x)}px,${Math.round(y<8?b.bottom+8:y)}px)`}
@@ -181,6 +185,7 @@ function save(){if(booted)try{localStorage.setItem('powermix1',JSON.stringify({v
 function start(d){booted=true;let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('powermix1'))}catch{}
  if(s&&Array.isArray(s.v)&&s.v.length===S.length&&s.v.every(x=>Number.isFinite(x)&&x>=0&&x<=MAX)){v=s.v;firm=s.firm!==false;space=!!s.space;$('gap').checked=space;if(GP[s.view])show(s.view);$('firm').checked=firm}
  draw();size()}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({v,firm,space,view}));
+// Present only when the page runs as a claude.ai artifact.
+const hot=/** @type {any} */ (window).claude?.hot;hot?.snapshot?.(()=>({v,firm,space,view}));
 draw();const ro=new ResizeObserver(size);ro.observe($('chart'));
 hot?.ready?hot.ready(start):start(hot?.data);

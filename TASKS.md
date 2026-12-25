@@ -24,7 +24,8 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-07 Extract `ui.js`; `index.html` is markup + CSS + one module tag
 - [x] T-08 Review + merge group B (full suite first)
 - [x] T-17 `ui.js` type-checked: `$` lookups typed `any`, a handful of casts; a planted
-      missing `model()` argument now fails `tsc` (2026-12-25)
+      missing `model()` argument now fails `tsc`. Values read from the DOM stay unchecked.
+      (2026-12-25)
 
 ## C — Launch extras (parallel-eligible: disjoint files)
 
@@ -42,7 +43,7 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
       locally with `wrangler dev` + curl (D-008)
 - [x] T-14 Workers Builds: Worker `power-mix`, previews on (2026-12-24)
 - [x] T-14b CI `check` required on `main` (Evan's OK 2026-12-25); Workers preview build not
-      required, so a Cloudflare hiccup can't block merges
+      required, so a Cloudflare hiccup can't block merges (D-010)
 - [x] T-15 Custom domain power-mix.evanappel.me (added in dashboard, codified in `routes`)
 - [x] T-15b Web Analytics: zone-wide automatic setup on evanappel.me; beacon injection confirmed 2026-12-25
 - [x] T-16 Verified with curl 2026-12-24: both hosts 200, headers + CSP, modules

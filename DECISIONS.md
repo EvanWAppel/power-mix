@@ -61,3 +61,12 @@ public page costs nothing.
 ticking all 276 rows first. **Why:** the figures come from a page already built on cited
 sources; a spot-check catches systematic errors at a fraction of the time. Accepted cost: rows
 stay unticked in the file, so it does not record which ones were checked.
+
+## D-010 · Require the CI check on main (2026-12-25) — draft
+**Chose:** branch protection on `main` requires the GitHub Actions `check` job (lint,
+typecheck, tests) to pass before merging; everything else stays at the standard protection.
+**Rejected:** the standard protection as-is (no required checks), which let a PR merge on red;
+also requiring the Workers Builds preview check. **Why:** the tests are the deploy gate (D-004,
+D-008: Workers Builds deploys whatever lands on `main`), so a red PR shouldn't be mergeable.
+The Cloudflare check stays optional so a Cloudflare outage can't block merges. Departs from
+the standard protection in Evan's global rules for this repo only.

@@ -1,10 +1,10 @@
-
 import { T, REF, S, MAX, LU, SF, SQMI, LIM, EGS, ENV } from './data.js';
 import { PL, ET, CT, IM, NM, GP, GL } from './content.js';
 import { B, mid, total, ix, land, landAll, LP, move, model, eco } from './model.js';
 import { money, range, num, sg, pts, list, like, sq, sqs, usr } from './format.js';
-// DOM glue. Calls into model.js and format.js are type-checked; element lookups are left
-// untyped (the golden test in tests/golden.test.js checks what they render).
+// DOM glue. Calls into model.js and format.js are type-checked for arity and for values
+// the code computes itself. Element lookups are untyped, so a value read from the DOM
+// (an input's .value, an event) is not checked; the golden test covers what renders.
 /** @param {string} i @returns {any} */
 const $=i=>document.getElementById(i);
 const RN=Object.fromEntries(REF.map((x,i)=>[x[0],i+1])),esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;');

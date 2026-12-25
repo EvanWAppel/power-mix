@@ -13,8 +13,8 @@ verified = true
 [deploy]
 host = "cloudflare-workers"
 services = ["power-mix"]
-domain = ""
-origin_urls_closed = "n/a"
+domain = "power-mix.evanappel.me"
+origin_urls_closed = false  # power-mix.appelew.workers.dev stays on for PR previews (D-008)
 
 [auth]
 scheme = "none"

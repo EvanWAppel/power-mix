@@ -39,10 +39,11 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-13 Create public `EvanWAppel/power-mix`, push, apply branch protection (2026-12-23)
 - [x] T-14a `wrangler.jsonc` (assets-only Worker), wrangler dev dep, `.node-version`; verified
       locally with `wrangler dev` + curl (D-008)
-- [ ] T-14 Workers Builds: import repo as Worker `power-mix` (Evan, dashboard)
+- [x] T-14 Workers Builds: Worker `power-mix`, previews on (2026-12-24)
 - [ ] T-14b Make CI `check` a required status check on `main` (needs Evan's OK: it departs
       from the standard protection)
-- [ ] T-15 Custom domain: `routes` entry in `wrangler.jsonc` (Claude, after data check);
-      Web Analytics on the evanappel.me zone (Evan, dashboard)
-- [ ] T-16 Verify with curl (200, headers, CSP, assets); update `project.toml` [deploy];
-      refresh domain atlas; re-scrape the link preview (og:image) once the domain resolves
+- [x] T-15 Custom domain power-mix.evanappel.me (added in dashboard, codified in `routes`)
+- [ ] T-15b Web Analytics on the evanappel.me zone (Evan, dashboard)
+- [x] T-16 Verified with curl 2026-12-24: both hosts 200, headers + CSP, modules
+      text/javascript, `_headers` 404, live files byte-identical to main; `project.toml` [deploy]
+- [ ] T-16b Refresh domain atlas; re-scrape the link preview in the social debuggers

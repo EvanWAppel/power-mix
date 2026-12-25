@@ -23,7 +23,8 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
       to `format.js` (also pure, unit-tested)
 - [x] T-07 Extract `ui.js`; `index.html` is markup + CSS + one module tag
 - [x] T-08 Review + merge group B (full suite first)
-- [ ] T-17 Drop `@ts-nocheck` from `ui.js`: JSDoc casts for DOM lookups (post-launch)
+- [x] T-17 `ui.js` type-checked: `$` lookups typed `any`, a handful of casts; a planted
+      missing `model()` argument now fails `tsc` (2026-12-25)
 
 ## C — Launch extras (parallel-eligible: disjoint files)
 
@@ -40,11 +41,12 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-14a `wrangler.jsonc` (assets-only Worker), wrangler dev dep, `.node-version`; verified
       locally with `wrangler dev` + curl (D-008)
 - [x] T-14 Workers Builds: Worker `power-mix`, previews on (2026-12-24)
-- [ ] T-14b Make CI `check` a required status check on `main` (needs Evan's OK: it departs
-      from the standard protection)
+- [x] T-14b CI `check` required on `main` (Evan's OK 2026-12-25); Workers preview build not
+      required, so a Cloudflare hiccup can't block merges
 - [x] T-15 Custom domain power-mix.evanappel.me (added in dashboard, codified in `routes`)
 - [x] T-15b Web Analytics: zone-wide automatic setup on evanappel.me; beacon injection confirmed 2026-12-25
 - [x] T-16 Verified with curl 2026-12-24: both hosts 200, headers + CSP, modules
       text/javascript, `_headers` 404, live files byte-identical to main; `project.toml` [deploy]
 - [x] T-16b Domain atlas refreshed 2026-12-24 (power-mix: new → public)
-- [ ] T-16c Re-scrape the link preview in the social debuggers (optional, Evan)
+- [ ] T-16c Re-scrape the link preview in the Facebook/LinkedIn debuggers (optional, Evan:
+      both need a signed-in browser)

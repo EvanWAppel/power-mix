@@ -76,7 +76,8 @@ Interview: 2026-12-23. Decisions D-001 to D-007 in `DECISIONS.md`, confirmed 202
 - **Golden parity:** `tests/fixtures/original.html` is a frozen, sha-guarded copy of the
   artifact. It *is* the golden. `tests/golden.test.js` replays the same scripted journeys
   against both it and `site/index.html` in fresh jsdom instances and compares the full
-  `<main>` markup, the tooltip and the saved `localStorage` state.
+  `<main>` markup, the tooltip and the saved `localStorage` state. Since the redesign (D-012)
+  the comparison sets looks aside and covers wording, links, controls and state.
   - Journeys cover the baseline, presets × toggles, the shortfall and over-100 branches,
     radar drags, keyboard steps, undo/reset, table steppers, fill buttons, guide
     views/paging/tabs, tooltips, and saved-state restore and reject.

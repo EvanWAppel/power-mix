@@ -40,6 +40,13 @@ test("no layout puts the figures above the chart in the same column", () => {
   }
 });
 
-test("the browser never anchors scrolling to the figures", () => {
-  expect(values("#stats", "overflow-anchor")).toEqual(["none"]);
+test("grabbing a handle never scrolls the page", () => {
+  const win = load("site/index.html").window;
+  const handle = /** @type {any} */ (win.document.querySelector("#h-gas"));
+  /** @type {any[]} */
+  const calls = [];
+  handle.focus = (/** @type {any} */ opts) => calls.push(opts);
+  handle.querySelector(".hit").dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
+  win.close();
+  expect(calls).toEqual([{ focusVisible: false, preventScroll: true }]);
 });

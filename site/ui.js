@@ -48,7 +48,7 @@ function set(i,p,snap){p=Math.max(0,Math.min(MAX,p));
  v[i]=p;draw()}
 const step=(i,d)=>{push();let p=v[i]+d;if((v[i]-B[i])*(p-B[i])<-1e-9||Math.abs(p-B[i])<.02)p=B[i];set(i,p)};
 let on=-1;
-svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;on=+h.dataset.i;push();h.classList.add('on');h.focus({focusVisible:false});svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;on=+h.dataset.i;push();h.classList.add('on');h.focus({focusVisible:false,preventScroll:true});svg.setPointerCapture(e.pointerId);e.preventDefault()});
 svg.addEventListener('pointermove',e=>{if(on<0)return;const b=svg.getBoundingClientRect(),r=(e.clientX-b.left-G.x)*Math.cos(ang(on))+(e.clientY-b.top-G.y)*Math.sin(ang(on)),u=Math.max(0,(r/G.R-HUB)/(1-HUB));set(on,u*u*MAX,true)});
 for(const t of['pointerup','pointercancel'])svg.addEventListener(t,()=>{if(on<0)return;$('h-'+S[on].id).classList.remove('on');on=-1;
  const l=hist.at(-1);if(l&&l.every((x,i)=>x===v[i])){hist.pop();draw()}});

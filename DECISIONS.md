@@ -76,6 +76,7 @@ the standard protection in Evan's global rules for this repo only. Confirmed by 
 **Chose:** top-align the chart beside the text on wide screens, and put it above the figures
 below 880px. **Rejected:** keeping the figures on top and reserving room for their tallest
 text. **Why:** the figures and the limit warning change height on every drag, which moved the
-chart up to 74px on desktop and 147px at phone width. Reserved heights break whenever the copy
-or font changes; this order can't push the chart. Cost: on a phone the chart now comes before
-the numbers.
+chart: dragging one source in and out shifted it by as much as 74px on desktop and 147px at
+phone width. Reserved heights break whenever the copy
+or font changes; this order can't push the chart. Cost: on narrow screens the chart now comes before
+the numbers, and Tab still reaches the citation links in the numbers before the chart.

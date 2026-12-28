@@ -30,7 +30,7 @@ const ang=i=>(-112.5+i*45)*Math.PI/180,HUB=.17;
 const rad=p=>G.R*(HUB+(1-HUB)*Math.sqrt(p/MAX)),pt=(i,r)=>[G.x+r*Math.cos(ang(i)),G.y+r*Math.sin(ang(i))];
 const xy=p=>p.map(n=>n.toFixed(1)).join();
 const poly=f=>S.map((s,i)=>pt(i,f(i)).map(n=>n.toFixed(1)).join()).join(' ');
-function size(){cancelAnimationFrame(raf);at=[...v];const w=svg.clientWidth;if(!w)return;const m=w<400?68:w<480?76:112,R=Math.min((w/2-m)/.924,300);
+function size(){cancelAnimationFrame(raf);raf=0;at=[...v];const w=svg.clientWidth;if(!w)return;const m=w<400?68:w<480?76:112,R=Math.min((w/2-m)/.924,300);
  G={w,R,x:w/2,y:R+52,H:2*R+104};svg.setAttribute('height',G.H);svg.setAttribute('viewBox',`0 0 ${w} ${G.H}`);
  const RG=[0,5,15,30,50,75];
  $('rings').innerHTML=RG.map(p=>`<polygon points="${poly(()=>rad(p))}"></polygon>`).reverse().join('');
@@ -45,9 +45,9 @@ let at=[...B],raf=0;
 function shape(){const m=S.map((s,i)=>pt(i,rad(at[i]))),n=S.length,o=[G.x,G.y],half=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
  [...$('now').children].forEach((g,i)=>{const p=m[i];[m[(i+n-1)%n],m[(i+1)%n]].forEach((q,k)=>g.children[k].setAttribute('points',[o,half(p,q),p].map(xy).join(' ')))});
  S.forEach((s,i)=>$('h-'+s.id).setAttribute('transform',`translate(${xy(m[i])})`))}
-function glide(){cancelAnimationFrame(raf);const from=[...at],to=[...v];
+function glide(){cancelAnimationFrame(raf);raf=0;const from=[...at],to=[...v];
  if(on>=0||calm.matches||from.every((x,i)=>Math.abs(x-to[i])<1.5)){at=to;return shape()}
- let t0=0;const tick=t=>{t0||=t;const k=Math.min(1,(t-t0)/420),e=1-(1-k)**3;at=from.map((x,i)=>x+(to[i]-x)*e);shape();if(k<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+ let t0=0;const tick=t=>{t0||=t;const k=Math.min(1,(t-t0)/420),e=1-(1-k)**3;at=from.map((x,i)=>x+(to[i]-x)*e);shape();raf=k<1?requestAnimationFrame(tick):0};raf=requestAnimationFrame(tick)}
 function radar(){if(!G.R)return;glide();$('hub').lastChild.textContent=$('s1').textContent;
  $('lb').innerHTML=S.map((s,i)=>{const c=Math.cos(ang(i)),q=Math.sin(ang(i)),top=Math.abs(q)>.8,[x0,y]=pt(i,G.R+(top?14:12)),x=x0+(top&&G.w<=480?(c>0?20:-20):0),d=v[i]-B[i],an=top?'middle':c>0?'start':'end',
   y0=top?(q<0?y-20:y+14):y-4,ch=Math.abs(d)>=.05?` (${sg(d)})`:'';
@@ -60,8 +60,11 @@ function set(i,p,snap){p=Math.max(0,Math.min(MAX,p));
  if(snap){const full=100-(total(v)-v[i]);if(Math.abs(p-B[i])<.35)p=B[i];else if(Math.abs(p-full)<.6&&full>=0&&full<=MAX)p=full}
  v[i]=p;draw()}
 const step=(i,d)=>{push();let p=v[i]+d;if((v[i]-B[i])*(p-B[i])<-1e-9||Math.abs(p-B[i])<.02)p=B[i];set(i,p)};
-svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;on=+h.dataset.i;push();h.classList.add('on');h.focus({focusVisible:false,preventScroll:true});svg.setPointerCapture(e.pointerId);e.preventDefault()});
-svg.addEventListener('pointermove',e=>{if(on<0)return;const b=svg.getBoundingClientRect(),r=(e.clientX-b.left-G.x)*Math.cos(ang(on))+(e.clientY-b.top-G.y)*Math.sin(ang(on)),u=Math.max(0,(r/G.R-HUB)/(1-HUB));set(on,u*u*MAX,true)});
+// Pointer distance from the center along arm i, in px. grip is how far off its handle a press
+// landed when it caught the handle mid-glide, so the first move doesn't jump the value.
+let grip=0;const reach=(e,i)=>{const b=svg.getBoundingClientRect();return(e.clientX-b.left-G.x)*Math.cos(ang(i))+(e.clientY-b.top-G.y)*Math.sin(ang(i))};
+svg.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;on=+h.dataset.i;grip=raf?reach(e,on)-rad(v[on]):0;if(raf)glide();push();h.classList.add('on');h.focus({focusVisible:false,preventScroll:true});svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(on<0)return;const r=reach(e,on)-grip,u=Math.max(0,(r/G.R-HUB)/(1-HUB));set(on,u*u*MAX,true)});
 for(const t of['pointerup','pointercancel'])svg.addEventListener(t,()=>{if(on<0)return;$('h-'+S[on].id).classList.remove('on');on=-1;
  const l=hist.at(-1);if(l&&l.every((x,i)=>x===v[i])){hist.pop();draw()}});
 svg.addEventListener('keydown',e=>{const h=e.target.closest('.h');if(!h)return;const i=+h.dataset.i,k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];

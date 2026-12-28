@@ -95,5 +95,5 @@ compare by eye, so each keeps its figure.
 The golden test (D-006) compared exact markup, which no redesign can pass. It now strips looks
 (classes, inline styles, shapes, empty bars) from both pages and still compares every word, link,
 control, label, state and saved value, in order. **Rejected:** deleting it, or re-freezing the
-baseline on the new page. Cost: it no longer notices a wrong bar width; `tests/color.test.js`
-covers the power meter only.
+baseline on the new page. `tests/geometry.test.js` checks sizes and positions against the original
+instead, on one saved mix.

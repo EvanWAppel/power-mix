@@ -52,3 +52,8 @@ Target: power-mix.evanappel.me live by Sun 2026-12-27. Groups run in order.
 - [x] T-16b Domain atlas refreshed 2026-12-24 (power-mix: new → public)
 - [ ] T-16c Re-scrape the link preview in the Facebook/LinkedIn debuggers (optional, Evan:
       both need a signed-in browser)
+
+## E — Redesign
+
+- [~] T-18 Visual redesign: one color per source, Archivo, land squares to scale, new preview
+      image; parity test covers meaning, geometry tested separately (D-012). In review.

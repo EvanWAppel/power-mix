@@ -71,3 +71,11 @@ D-008: Workers Builds deploys whatever lands on `main`), so a red PR shouldn't b
 The Cloudflare check stays optional so a Cloudflare outage can't block merges. Departs from
 the standard protection in Evan's global rules for this repo only. Confirmed by Evan
 2026-12-25.
+
+## D-011 · Pin the radar; figures go below it on narrow screens (2026-12-28) — draft, awaiting Evan
+**Chose:** top-align the chart beside the text on wide screens, and put it above the figures
+below 880px. **Rejected:** keeping the figures on top and reserving room for their tallest
+text. **Why:** the figures and the limit warning change height on every drag, which moved the
+chart up to 74px on desktop and 147px at phone width. Reserved heights break whenever the copy
+or font changes; this order can't push the chart. Cost: on a phone the chart now comes before
+the numbers.

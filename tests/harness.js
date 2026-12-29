@@ -163,9 +163,42 @@ export function sections(dom) {
     SECTIONS.map((id) => {
       const el = doc.getElementById(id);
       if (!el) throw new Error(`missing #${id}`);
-      return [id, squash(el.textContent)];
+      const copy = /** @type {Element} */ (el.cloneNode(true));
+      copy.querySelector("#hub")?.remove(); // repeats #s1
+      return [id, squash(copy.textContent)];
     }),
   );
+}
+
+/** Drawing shapes. They carry no words, links or state unless they hold a <title>. */
+const SHAPES = "polygon, polyline, line, circle, rect, path";
+
+/**
+ * The page's markup with its looks removed: every word, link, control, label and state
+ * stays, and so does the order they come in. Set aside are classes, inline styles, color
+ * keys, geometry, purely visual elements (empty, or hidden from screen readers) and the
+ * text placement inside the radar.
+ * @param {Element} main
+ */
+function meaning(main) {
+  const el = /** @type {Element} */ (main.cloneNode(true));
+  for (const e of el.querySelectorAll("#hub")) e.remove();
+  for (const e of el.querySelectorAll("#radar *"))
+    for (const a of ["x", "y", "x1", "x2", "y1", "y2", "text-anchor", "transform", "points"]) e.removeAttribute(a);
+  for (const e of el.querySelectorAll(SHAPES)) if (e.closest("#radar") && !e.querySelector("title")) e.remove();
+  for (const e of [el, ...el.querySelectorAll("*")]) for (const a of ["class", "style", "data-s"]) e.removeAttribute(a);
+  // Empty bars, ticks and swatches, innermost first.
+  for (const e of [...el.querySelectorAll("i, u, g, span, div")].reverse())
+    if (!e.firstChild && !e.id && ![...e.attributes].some((a) => a.name !== "id")) e.remove();
+  for (const e of el.querySelectorAll("#now, #was, #m1, #spk, #rings")) e.remove();
+  return el.innerHTML;
+}
+
+/** Apply intended wording changes to a snapshot. @template T @param {T} snap @param {[string, string][]} pairs @returns {T} */
+export function reword(snap, pairs) {
+  let text = JSON.stringify(snap);
+  for (const [from, to] of pairs) text = text.replaceAll(from, to);
+  return JSON.parse(text);
 }
 
 /**
@@ -175,7 +208,7 @@ export function sections(dom) {
 export function snapshot(dom) {
   const doc = dom.window.document;
   return {
-    main: doc.querySelector("main").innerHTML,
+    main: meaning(doc.querySelector("main")),
     tip: doc.getElementById("tip").outerHTML,
     saved: dom.window.localStorage.getItem("powermix1"),
     // Live properties that markup doesn't carry.

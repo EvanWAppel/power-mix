@@ -72,11 +72,28 @@ The Cloudflare check stays optional so a Cloudflare outage can't block merges. D
 the standard protection in Evan's global rules for this repo only. Confirmed by Evan
 2026-12-25.
 
-## D-011 · Pin the radar; figures go below it on narrow screens (2026-12-28) — draft, awaiting Evan
+## D-011 · Pin the radar; figures go below it on narrow screens (2026-12-28)
 **Chose:** top-align the chart beside the text on wide screens, and put it above the figures
 below 880px. **Rejected:** keeping the figures on top and reserving room for their tallest
 text. **Why:** the figures and the limit warning change height on every drag, which moved the
 chart: dragging one source in and out shifted it by as much as 74px on desktop and 147px at
 phone width. Reserved heights break whenever the copy
 or font changes; this order can't push the chart. Cost: on narrow screens the chart now comes before
-the numbers, and Tab still reaches the citation links in the numbers before the chart.
+the numbers, and Tab still reaches the citation links in the numbers before the chart. Confirmed by Evan
+2026-12-28 (merged in PR #11).
+
+## D-012 · One color per source; parity covers meaning, not looks (2026-12-28) — draft, awaiting Evan
+**Chose:** give each of the eight sources its own color and use it wherever that source is drawn
+(radar facets, stacked power meter, cost bars, land squares, guide), set in Archivo, with the
+guide on black in both themes. **Rejected:** restyling around the single orange, which can't say
+which source is which. **Why:** the page is about eight things trading places, so color does that
+work. Cost: eight hues is the most a chart can carry. Biomass green and geothermal red are the
+closest pair for color-blind readers, and coal is deliberately near-black, so every colored mark
+sits next to its name.
+Land is now squares to scale instead of bars: area reads as area, but close values are harder to
+compare by eye, so each keeps its figure.
+The golden test (D-006) compared exact markup, which no redesign can pass. It now strips looks
+(classes, inline styles, shapes, empty bars) from both pages and still compares every word, link,
+control, label, state and saved value, in order. **Rejected:** deleting it, or re-freezing the
+baseline on the new page. `tests/geometry.test.js` checks sizes and positions against the original
+instead, on one saved mix.
